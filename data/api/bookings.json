@@ -1,0 +1,45 @@
+{
+  "default_booking": {
+    "firstname": "James",
+    "lastname": "Brown",
+    "totalprice": 150,
+    "depositpaid": true,
+    "additionalneeds": "Breakfast"
+  },
+  "valid_payloads": [
+    {"id": "standard_booking", "overrides": {}},
+    {"id": "deposit_not_paid", "overrides": {"depositpaid": false, "totalprice": 999}},
+    {"id": "unicode_names", "overrides": {"firstname": "Zoë", "lastname": "Ñúñez-Ångström"}},
+    {"id": "special_characters", "overrides": {"firstname": "O'Brien", "additionalneeds": "Late check-in & parking"}},
+    {"id": "single_night", "overrides": {"bookingdates": {"checkin": "2027-01-10", "checkout": "2027-01-11"}}}
+  ],
+  "update_payload": {
+    "firstname": "Updated",
+    "lastname": "Guest",
+    "totalprice": 275,
+    "depositpaid": false,
+    "additionalneeds": "Dinner"
+  },
+  "partial_updates": [
+    {"id": "firstname_only", "fields": {"firstname": "Patched"}},
+    {"id": "price_and_deposit", "fields": {"totalprice": 42, "depositpaid": false}},
+    {"id": "additionalneeds_only", "fields": {"additionalneeds": "Airport transfer"}}
+  ],
+  "missing_required_fields": [
+    {"id": "missing_firstname", "remove": "firstname"},
+    {"id": "missing_lastname", "remove": "lastname"},
+    {"id": "missing_totalprice", "remove": "totalprice"},
+    {"id": "missing_depositpaid", "remove": "depositpaid"},
+    {"id": "missing_bookingdates", "remove": "bookingdates"}
+  ],
+  "totalprice_boundaries": [
+    {"id": "zero", "value": 0},
+    {"id": "one", "value": 1},
+    {"id": "large_int", "value": 2147483647}
+  ],
+  "name_length_boundaries": [
+    {"id": "single_char", "length": 1},
+    {"id": "255_chars", "length": 255},
+    {"id": "1000_chars", "length": 1000}
+  ]
+}
