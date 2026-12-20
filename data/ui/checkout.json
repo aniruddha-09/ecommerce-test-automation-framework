@@ -1,0 +1,17 @@
+{
+  "valid_customer": {"first_name": "Jane", "last_name": "Doe", "postal_code": "10001"},
+  "invalid_customers": [
+    {"id": "missing_first_name", "first_name": "", "last_name": "Doe", "postal_code": "10001",
+     "error": "First Name is required"},
+    {"id": "missing_last_name", "first_name": "Jane", "last_name": "", "postal_code": "10001",
+     "error": "Last Name is required"},
+    {"id": "missing_postal_code", "first_name": "Jane", "last_name": "Doe", "postal_code": "",
+     "error": "Postal Code is required"},
+    {"id": "all_fields_empty", "first_name": "", "last_name": "", "postal_code": "",
+     "error": "First Name is required"}
+  ],
+  "confirmation": {
+    "header": "Thank you for your order!",
+    "text": "Your order has been dispatched"
+  }
+}

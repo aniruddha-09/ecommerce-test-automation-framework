@@ -1,0 +1,31 @@
+{
+  "standard_user": {"username": "standard_user", "password": "${SAUCE_PASSWORD}"},
+  "valid_logins": [
+    {"id": "standard_user", "username": "standard_user", "password": "${SAUCE_PASSWORD}"},
+    {"id": "problem_user", "username": "problem_user", "password": "${SAUCE_PASSWORD}"},
+    {"id": "performance_glitch_user", "username": "performance_glitch_user", "password": "${SAUCE_PASSWORD}"},
+    {"id": "error_user", "username": "error_user", "password": "${SAUCE_PASSWORD}"},
+    {"id": "visual_user", "username": "visual_user", "password": "${SAUCE_PASSWORD}"}
+  ],
+  "invalid_logins": [
+    {"id": "wrong_password", "username": "standard_user", "password": "wrong_password",
+     "error": "Username and password do not match any user in this service"},
+    {"id": "unknown_user", "username": "no_such_user", "password": "${SAUCE_PASSWORD}",
+     "error": "Username and password do not match any user in this service"},
+    {"id": "case_sensitive_username", "username": "STANDARD_USER", "password": "${SAUCE_PASSWORD}",
+     "error": "Username and password do not match any user in this service"},
+    {"id": "empty_username", "username": "", "password": "${SAUCE_PASSWORD}",
+     "error": "Username is required"},
+    {"id": "empty_password", "username": "standard_user", "password": "",
+     "error": "Password is required"},
+    {"id": "empty_credentials", "username": "", "password": "",
+     "error": "Username is required"},
+    {"id": "sql_injection_attempt", "username": "' OR '1'='1", "password": "' OR '1'='1",
+     "error": "Username and password do not match any user in this service"}
+  ],
+  "locked_out_user": {
+    "username": "locked_out_user",
+    "password": "${SAUCE_PASSWORD}",
+    "error": "Sorry, this user has been locked out."
+  }
+}

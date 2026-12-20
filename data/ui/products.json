@@ -1,0 +1,19 @@
+{
+  "catalog": [
+    {"name": "Sauce Labs Backpack", "price": 29.99},
+    {"name": "Sauce Labs Bike Light", "price": 9.99},
+    {"name": "Sauce Labs Bolt T-Shirt", "price": 15.99},
+    {"name": "Sauce Labs Fleece Jacket", "price": 49.99},
+    {"name": "Sauce Labs Onesie", "price": 7.99},
+    {"name": "Test.allTheThings() T-Shirt (Red)", "price": 15.99}
+  ],
+  "tax_rate": 0.08,
+  "cart_scenarios": [
+    {"id": "single_item", "products": ["Sauce Labs Backpack"]},
+    {"id": "two_items", "products": ["Sauce Labs Bike Light", "Sauce Labs Onesie"]},
+    {"id": "all_items", "products": [
+      "Sauce Labs Backpack", "Sauce Labs Bike Light", "Sauce Labs Bolt T-Shirt",
+      "Sauce Labs Fleece Jacket", "Sauce Labs Onesie", "Test.allTheThings() T-Shirt (Red)"
+    ]}
+  ]
+}
