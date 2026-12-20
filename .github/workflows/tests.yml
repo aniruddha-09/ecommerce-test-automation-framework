@@ -1,0 +1,162 @@
+name: Test Automation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      markers:
+        description: "Optional pytest marker expression, e.g. 'smoke' or 'not boundary'"
+        required: false
+        default: ""
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  # Public demo credentials; override by adding repository secrets with these names.
+  SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
+  BOOKER_USERNAME: ${{ secrets.BOOKER_USERNAME }}
+  BOOKER_PASSWORD: ${{ secrets.BOOKER_PASSWORD }}
+  MARKERS: ${{ github.event.inputs.markers }}
+
+jobs:
+  api-tests:
+    name: API tests (Restful Booker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run API tests
+        run: |
+          python -m pytest tests/api -n 4 --reruns 1 --reruns-delay 2 \
+            ${MARKERS:+-m "$MARKERS"} \
+            --alluredir=allure-results --junitxml=junit-api.xml
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-api
+          path: allure-results
+          retention-days: 14
+
+      - name: Upload JUnit report and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-and-logs-api
+          path: |
+            junit-api.xml
+            reports/logs/
+          retention-days: 14
+
+  ui-tests:
+    name: UI tests (SauceDemo, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Playwright browser
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run UI tests
+        run: |
+          python -m pytest tests/ui -n 4 --reruns 1 --reruns-delay 2 \
+            ${MARKERS:+-m "$MARKERS"} \
+            --browser chromium --tracing retain-on-failure --output test-results \
+            --alluredir=allure-results --junitxml=junit-ui.xml
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-ui
+          path: allure-results
+          retention-days: 14
+
+      - name: Upload failure screenshots and Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-failure-artifacts
+          path: |
+            screenshots/*.png
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload JUnit report and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-and-logs-ui
+          path: |
+            junit-ui.xml
+            reports/logs/
+          retention-days: 14
+
+  allure-report:
+    name: Allure HTML report
+    runs-on: ubuntu-latest
+    needs: [api-tests, ui-tests]
+    # Build the report even when tests failed; the test jobs keep the run red.
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Download Allure results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Generate report
+        run: npx --yes allure-commandline@2.32.0 generate allure-results --clean -o allure-report
+
+      - name: Upload Allure HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+          retention-days: 30
+
+      - name: Write job summary
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          s = json.load(open("allure-report/widgets/summary.json"))["statistic"]
+          print("## Test results")
+          print("| Total | Passed | Failed | Broken | Skipped |")
+          print("|---|---|---|---|---|")
+          print(f"| {s['total']} | {s['passed']} | {s['failed']} | {s['broken']} | {s['skipped']} |")
+          print()
+          print("Download the **allure-report** artifact and open it with `allure open allure-report`.")
+          PY
