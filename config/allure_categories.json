@@ -1,0 +1,21 @@
+[
+  {
+    "name": "Product defects (assertion failures)",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*AssertionError.*"
+  },
+  {
+    "name": "UI timeouts / element not found",
+    "matchedStatuses": ["failed", "broken"],
+    "messageRegex": ".*(TimeoutError|Timeout \\d+ms exceeded|waiting for).*"
+  },
+  {
+    "name": "Network / environment problems",
+    "matchedStatuses": ["broken", "failed"],
+    "messageRegex": ".*(ConnectionError|ConnectTimeout|ReadTimeout|ERR_|503|502).*"
+  },
+  {
+    "name": "Test code defects",
+    "matchedStatuses": ["broken"]
+  }
+]
